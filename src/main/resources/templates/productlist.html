@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Products — ShopZone</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;background:#F0F4F8;min-height:100vh;}
+
+  /* NAV */
+  .nav{background:#fff;border-bottom:1px solid #e5e7eb;height:60px;display:flex;align-items:center;
+       padding:0 2rem;gap:1rem;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .nav-brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;}
+  .nav-logo{font-size:1.4rem;}
+  .nav-title{font-size:1rem;font-weight:700;color:#111;}
+  .nav-links{display:flex;gap:.25rem;margin-left:1.5rem;}
+  .nav-link{padding:.45rem .9rem;border-radius:8px;font-size:.85rem;font-weight:500;
+            color:#555;text-decoration:none;transition:background .15s,color .15s;}
+  .nav-link:hover{background:#f0faf5;color:#0D6E4F;}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:.75rem;}
+  .nav-user{font-size:.85rem;color:#666;font-weight:500;}
+  .nav-user strong{color:#111;}
+  .btn-cart{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;
+            background:#E8F5F0;color:#0D6E4F;border-radius:10px;font-size:.85rem;
+            font-weight:600;text-decoration:none;position:relative;transition:background .15s;}
+  .btn-cart:hover{background:#c8eadf;}
+  .cart-badge{background:#1D9E75;color:#fff;border-radius:20px;padding:.1rem .45rem;font-size:.7rem;font-weight:700;}
+  .btn-logout{padding:.45rem .9rem;border-radius:8px;font-size:.85rem;font-weight:600;
+              color:#e53e3e;text-decoration:none;border:1px solid #fecaca;background:#fff;
+              transition:background .15s;}
+  .btn-logout:hover{background:#fef2f2;}
+
+  /* PAGE */
+  .page{padding:2rem;max-width:1200px;margin:0 auto;}
+  .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.75rem;}
+  .page-header h1{font-size:1.5rem;font-weight:800;color:#111;}
+  .page-header p{font-size:.85rem;color:#888;margin-top:.2rem;}
+  .btn-add-product{display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.2rem;
+                   background:linear-gradient(135deg,#0D6E4F,#1D9E75);color:#fff;border-radius:10px;
+                   font-size:.85rem;font-weight:600;text-decoration:none;
+                   box-shadow:0 4px 12px rgba(13,110,79,.3);transition:opacity .15s,transform .1s;}
+  .btn-add-product:hover{opacity:.9;transform:translateY(-1px);}
+
+  /* PRODUCT GRID */
+  .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1.5rem;}
+
+  .product-card{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e8ecf0;
+                box-shadow:0 2px 8px rgba(0,0,0,.05);transition:transform .2s,box-shadow .2s;}
+  .product-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.1);}
+
+  .card-img{height:140px;background:linear-gradient(135deg,#E8F5F0,#d0ede3);
+            display:flex;align-items:center;justify-content:center;font-size:3.5rem;}
+
+  .card-body{padding:1.25rem;}
+  .card-name{font-size:1rem;font-weight:700;color:#111;margin-bottom:.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .card-price{font-size:1.4rem;font-weight:800;color:#0D6E4F;margin-bottom:.3rem;}
+  .card-price span{font-size:.8rem;font-weight:500;color:#aaa;}
+  .card-stock{font-size:.8rem;color:#666;margin-bottom:1rem;}
+  .card-stock.low{color:#e53e3e;}
+
+  .card-actions{display:flex;gap:.5rem;flex-wrap:wrap;}
+  .btn-atc{flex:1;padding:.6rem;background:linear-gradient(135deg,#0D6E4F,#1D9E75);color:#fff;
+           border:none;border-radius:9px;font-size:.82rem;font-weight:600;font-family:inherit;
+           cursor:pointer;transition:opacity .15s;}
+  .btn-atc:hover{opacity:.88;}
+  .btn-view{padding:.6rem .9rem;background:#F0F4F8;color:#333;border:none;border-radius:9px;
+            font-size:.82rem;font-weight:600;font-family:inherit;cursor:pointer;text-decoration:none;
+            transition:background .15s;display:inline-flex;align-items:center;}
+  .btn-view:hover{background:#e2e8f0;}
+
+  .card-admin{display:flex;gap:.4rem;margin-top:.5rem;}
+  .btn-edit{flex:1;padding:.5rem;background:#EFF6FF;color:#1D4ED8;border:none;border-radius:8px;
+            font-size:.78rem;font-weight:600;font-family:inherit;cursor:pointer;text-decoration:none;
+            text-align:center;transition:background .15s;}
+  .btn-edit:hover{background:#DBEAFE;}
+  .btn-del{flex:1;padding:.5rem;background:#FFF5F5;color:#C53030;border:none;border-radius:8px;
+           font-size:.78rem;font-weight:600;font-family:inherit;cursor:pointer;text-decoration:none;
+           text-align:center;transition:background .15s;}
+  .btn-del:hover{background:#FED7D7;}
+
+  /* EMPTY */
+  .empty{text-align:center;padding:4rem;color:#aaa;}
+  .empty .emoji{font-size:3rem;margin-bottom:1rem;}
+  .empty p{font-size:1rem;}
+
+  /* CONFIRM */
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;
+           align-items:center;justify-content:center;}
+  .overlay.show{display:flex;}
+  .confirm-box{background:#fff;border-radius:16px;padding:2rem;width:320px;text-align:center;
+               box-shadow:0 20px 60px rgba(0,0,0,.2);}
+  .confirm-icon{width:52px;height:52px;background:#FFF5F5;border-radius:50%;
+                display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.5rem;}
+  .confirm-box h2{font-size:1rem;font-weight:700;color:#111;margin-bottom:.5rem;}
+  .confirm-box p{font-size:.85rem;color:#888;margin-bottom:1.5rem;line-height:1.5;}
+  .confirm-actions{display:flex;gap:.75rem;}
+  .confirm-cancel{flex:1;padding:.7rem;font-size:.85rem;font-weight:600;font-family:inherit;
+                  background:#f5f5f5;color:#555;border:1px solid #ddd;border-radius:9px;cursor:pointer;}
+  .confirm-cancel:hover{background:#eee;}
+  .confirm-ok{flex:1;padding:.7rem;font-size:.85rem;font-weight:600;font-family:inherit;
+              background:#E53E3E;color:#fff;border:none;border-radius:9px;cursor:pointer;text-decoration:none;display:block;}
+  .confirm-ok:hover{opacity:.88;}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#0D6E4F;color:#fff;border-radius:12px;
+         padding:.85rem 1.25rem;font-size:.85rem;font-weight:600;display:flex;align-items:center;gap:.5rem;
+         box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(100px);opacity:0;
+         transition:transform .3s,opacity .3s;z-index:300;}
+  .toast.show{transform:translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-brand" href="/getallproducts">
+    <span class="nav-logo">🛍️</span>
+    <span class="nav-title">ShopZone</span>
+  </a>
+  <div class="nav-links">
+    <a href="/getallproducts" class="nav-link">Products</a>
+    <a href="/myorders" class="nav-link" th:if="${session.user != null and session.user.role != 'ADMIN'}">My Orders</a>
+    <a href="/add" class="nav-link" th:if="${session.user != null and session.user.role == 'ADMIN'}">+ Add Product</a>
+  </div>
+  <div class="nav-right">
+    <span class="nav-user">Hi, <strong th:text="${session.user != null ? session.user.username : 'Guest'}">User</strong></span>
+    <span style="display:inline-block;padding:.2rem .65rem;border-radius:20px;font-size:.72rem;font-weight:700;"
+          th:style="${session.user != null and session.user.role == 'ADMIN'} ? 'background:#1a1a2e;color:#fff;' : 'background:#E8F5F0;color:#0D6E4F;'"
+          th:text="${session.user != null ? session.user.role : ''}">ROLE</span>
+    <a href="/cart" class="btn-cart" th:if="${session.user != null and session.user.role != 'ADMIN'}">
+      🛒 Cart
+      <span class="cart-badge" th:text="${session.cartCount != null ? session.cartCount : 0}">0</span>
+    </a>
+    <a href="/logout" class="btn-logout">Logout</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>All Products</h1>
+      <p th:text="${products != null ? products.size() + ' products available' : '0 products'}">0 products available</p>
+    </div>
+    <a href="/add" class="btn-add-product" th:if="${session.user != null and session.user.role == 'ADMIN'}">＋ Add Product</a>
+  </div>
+
+  <div class="product-grid" th:if="${products != null and !products.isEmpty()}">
+    <div class="product-card" th:each="p : ${products}">
+      <div class="card-img">📦</div>
+      <div class="card-body">
+        <div class="card-name" th:text="${p.name}">Product Name</div>
+        <div class="card-price">₹<span th:text="${p.price}">0</span> <span>per unit</span></div>
+        <div class="card-stock" th:classappend="${p.quantity < 5 ? 'low' : ''}">
+          Stock: <span th:text="${p.quantity}">0</span> units
+          <span th:if="${p.quantity < 5}"> ⚠️ Low stock</span>
+        </div>
+        <div class="card-actions">
+          <!-- Add to Cart — USER only -->
+          <form th:if="${session.user != null and session.user.role != 'ADMIN'}"
+                th:action="@{/cart/add/{id}(id=${p.id})}" method="post" style="flex:1;display:flex;">
+            <button type="submit" class="btn-atc" th:attr="data-name=${p.name}">🛒 Add to Cart</button>
+          </form>
+          <!-- View Details — everyone -->
+          <a class="btn-view" th:href="@{/getspecifcproducts/{id}(id=${p.id})}">👁</a>
+        </div>
+        <!-- Admin-only actions -->
+        <div class="card-admin" th:if="${session.user != null and session.user.role == 'ADMIN'}">
+          <a class="btn-edit" th:href="@{/editproduct/{id}(id=${p.id})}">✏️ Edit</a>
+          <a class="btn-del" th:attr="data-id=${p.id},data-name=${p.name}"
+             href="javascript:void(0)" onclick="showConfirm(this)">🗑 Delete</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty" th:if="${products == null or products.isEmpty()}">
+    <div class="emoji">📭</div>
+    <p>No products yet. <a href="/add" style="color:#1D9E75;font-weight:600;">Add the first one!</a></p>
+  </div>
+</div>
+
+<!-- Delete confirm -->
+<div class="overlay" id="overlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">🗑️</div>
+    <h2>Delete Product?</h2>
+    <p id="confirm-msg">Are you sure? This cannot be undone.</p>
+    <div class="confirm-actions">
+      <button class="confirm-cancel" onclick="hideConfirm()">Cancel</button>
+      <a class="confirm-ok" id="confirm-link" href="#">Yes, Delete</a>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✅ Added to cart!</div>
+
+<script>
+  function showConfirm(el) {
+    var id = el.getAttribute('data-id');
+    var name = el.getAttribute('data-name');
+    document.getElementById('confirm-msg').textContent = 'Delete "' + name + '"? This cannot be undone.';
+    document.getElementById('confirm-link').href = '/deleteproducts/' + id;
+    document.getElementById('overlay').classList.add('show');
+  }
+  function hideConfirm() { document.getElementById('overlay').classList.remove('show'); }
+  document.getElementById('overlay').addEventListener('click', function(e){ if(e.target===this) hideConfirm(); });
+</script>
+</body>
+</html>

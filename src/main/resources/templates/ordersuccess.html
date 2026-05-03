@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Order Placed — ShopZone</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;
+       justify-content:center;background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);padding:2rem;}
+  .card{background:#fff;border-radius:24px;padding:3rem 2.5rem;max-width:440px;width:100%;
+        text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4);}
+  .success-ring{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#E8F5F0,#c8ead8);
+                display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;
+                animation:pop .5s cubic-bezier(.175,.885,.32,1.275) both;}
+  @keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+  .checkmark{font-size:2.5rem;animation:bounce .4s .3s ease both;}
+  @keyframes bounce{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+  h1{font-size:1.6rem;font-weight:800;color:#111;margin-bottom:.5rem;}
+  p{font-size:.9rem;color:#888;line-height:1.6;margin-bottom:2rem;}
+  .actions{display:flex;gap:.75rem;flex-direction:column;}
+  .btn-orders{padding:.9rem;background:linear-gradient(135deg,#0D6E4F,#1D9E75);color:#fff;border-radius:12px;
+              font-size:.95rem;font-weight:700;text-decoration:none;display:block;
+              transition:opacity .15s;box-shadow:0 6px 20px rgba(13,110,79,.3);}
+  .btn-orders:hover{opacity:.9;}
+  .btn-shop{padding:.9rem;background:#f5f5f5;color:#555;border-radius:12px;font-size:.9rem;
+            font-weight:600;text-decoration:none;display:block;border:1px solid #ddd;transition:background .15s;}
+  .btn-shop:hover{background:#eee;}
+  .order-note{font-size:.8rem;color:#bbb;margin-top:1.5rem;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="success-ring">
+    <div class="checkmark">✅</div>
+  </div>
+  <h1>Order Placed!</h1>
+  <p>Your order has been placed successfully.<br>
+     We'll process it right away. Thank you for shopping with ShopZone,
+     <strong th:text="${user.username}">User</strong>!</p>
+  <div class="actions">
+    <a href="/myorders" class="btn-orders">📦 View My Orders</a>
+    <a href="/getallproducts" class="btn-shop">Continue Shopping</a>
+  </div>
+  <div class="order-note">A confirmation has been recorded to your account.</div>
+</div>
+</body>
+</html>

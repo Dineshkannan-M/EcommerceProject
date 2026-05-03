@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>My Orders — ShopZone</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;background:#F0F4F8;min-height:100vh;}
+  .nav{background:#fff;border-bottom:1px solid #e5e7eb;height:60px;display:flex;align-items:center;
+       padding:0 2rem;gap:1rem;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .nav-brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;}
+  .nav-logo{font-size:1.4rem;}
+  .nav-title{font-size:1rem;font-weight:700;color:#111;}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:.75rem;}
+  .nav-user{font-size:.85rem;color:#666;font-weight:500;}
+  .nav-user strong{color:#111;}
+  .btn-cart{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;
+            background:#E8F5F0;color:#0D6E4F;border-radius:10px;font-size:.85rem;
+            font-weight:600;text-decoration:none;transition:background .15s;}
+  .btn-cart:hover{background:#c8eadf;}
+  .cart-badge{background:#1D9E75;color:#fff;border-radius:20px;padding:.1rem .45rem;font-size:.7rem;font-weight:700;}
+  .btn-nav{padding:.45rem .9rem;border-radius:8px;font-size:.85rem;font-weight:600;
+           color:#555;text-decoration:none;border:1px solid #ddd;background:#fff;transition:background .15s;}
+  .btn-nav:hover{background:#f5f5f5;}
+  .btn-logout{padding:.45rem .9rem;border-radius:8px;font-size:.85rem;font-weight:600;
+              color:#e53e3e;text-decoration:none;border:1px solid #fecaca;background:#fff;transition:background .15s;}
+
+  .page{padding:2rem;max-width:900px;margin:0 auto;}
+  .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.75rem;}
+  .page-header h1{font-size:1.5rem;font-weight:800;color:#111;}
+  .page-header p{font-size:.85rem;color:#888;margin-top:.2rem;}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.75rem;}
+  .stat{background:#fff;border-radius:14px;padding:1.25rem 1.5rem;border:1px solid #e8ecf0;
+        box-shadow:0 2px 8px rgba(0,0,0,.04);}
+  .stat-label{font-size:.75rem;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem;}
+  .stat-value{font-size:1.6rem;font-weight:800;color:#111;}
+  .stat-value.green{color:#0D6E4F;}
+
+  /* Table */
+  .table-wrap{background:#fff;border-radius:16px;border:1px solid #e8ecf0;overflow:hidden;
+              box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .table-head{display:grid;grid-template-columns:60px 2fr 1fr 1fr 1fr 1fr;
+              padding:.75rem 1.25rem;background:#F7F9FC;border-bottom:1px solid #e8ecf0;}
+  .th{font-size:.73rem;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.05em;}
+  .table-row{display:grid;grid-template-columns:60px 2fr 1fr 1fr 1fr 1fr;
+             padding:.9rem 1.25rem;border-bottom:1px solid #f0f2f5;align-items:center;
+             transition:background .12s;}
+  .table-row:last-child{border-bottom:none;}
+  .table-row:hover{background:#F7F9FC;}
+  .td{font-size:.88rem;color:#333;}
+  .td.id{font-size:.78rem;color:#999;font-weight:500;}
+  .td.name{font-weight:600;color:#111;display:flex;align-items:center;gap:.5rem;}
+  .product-dot{width:8px;height:8px;border-radius:50%;background:#1D9E75;}
+  .td.price{font-weight:700;color:#0D6E4F;}
+  .td.date{color:#888;font-size:.82rem;}
+  .status-badge{display:inline-block;padding:.2rem .65rem;border-radius:20px;font-size:.73rem;font-weight:600;
+                background:#E8F5F0;color:#0D6E4F;}
+
+  /* Empty */
+  .empty{text-align:center;padding:4rem 2rem;color:#bbb;}
+  .empty .emoji{font-size:3.5rem;margin-bottom:1rem;}
+  .empty p{font-size:1rem;margin-bottom:1.5rem;}
+  .btn-shop{display:inline-block;padding:.75rem 1.5rem;background:linear-gradient(135deg,#0D6E4F,#1D9E75);
+            color:#fff;border-radius:10px;font-weight:600;text-decoration:none;font-size:.9rem;}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="/getallproducts">
+    <span class="nav-logo">🛍️</span>
+    <span class="nav-title">ShopZone</span>
+  </a>
+  <div class="nav-right">
+    <span class="nav-user">Hi, <strong th:text="${user.username}">User</strong></span>
+    <a href="/cart" class="btn-cart">
+      🛒 Cart
+      <span class="cart-badge" th:text="${session.cartCount != null ? session.cartCount : 0}">0</span>
+    </a>
+    <a href="/getallproducts" class="btn-nav">Products</a>
+    <a href="/logout" class="btn-logout">Logout</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>📦 My Orders</h1>
+      <p>All your past orders in one place</p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats" th:if="${orders != null and !#lists.isEmpty(orders)}">
+    <div class="stat">
+      <div class="stat-label">Total Orders</div>
+      <div class="stat-value" th:text="${#lists.size(orders)}">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Total Spent</div>
+      <div class="stat-value green">₹<span th:text="${#aggregates.sum(orders.![price])}">0</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Items Bought</div>
+      <div class="stat-value" th:text="${#aggregates.sum(orders.![quantity])}">0</div>
+    </div>
+  </div>
+
+  <!-- Empty -->
+  <div class="empty" th:if="${orders == null or #lists.isEmpty(orders)}">
+    <div class="emoji">📭</div>
+    <p>No orders yet.</p>
+    <a href="/getallproducts" class="btn-shop">Start Shopping →</a>
+  </div>
+
+  <!-- Orders table -->
+  <div class="table-wrap" th:if="${orders != null and !#lists.isEmpty(orders)}">
+    <div class="table-head">
+      <span class="th">#</span>
+      <span class="th">Product ID</span>
+      <span class="th">Qty</span>
+      <span class="th">Amount</span>
+      <span class="th">Date</span>
+      <span class="th">Status</span>
+    </div>
+    <div class="table-row" th:each="o,stat : ${orders}">
+      <div class="td id" th:text="${stat.count}">1</div>
+      <div class="td name">
+        <div class="product-dot"></div>
+        <span>Product #<span th:text="${o.productid}">0</span></span>
+      </div>
+      <div class="td" th:text="${o.quantity}">0</div>
+      <div class="td price">₹<span th:text="${o.price}">0</span></div>
+      <div class="td date" th:text="${o.orderDate}">—</div>
+      <div class="td"><span class="status-badge">✓ Placed</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

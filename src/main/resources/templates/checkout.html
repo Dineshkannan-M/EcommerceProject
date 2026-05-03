@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Checkout — ShopZone</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;background:#F0F4F8;min-height:100vh;}
+  .nav{background:#fff;border-bottom:1px solid #e5e7eb;height:60px;display:flex;align-items:center;
+       padding:0 2rem;gap:1rem;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .nav-brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;}
+  .nav-logo{font-size:1.4rem;}
+  .nav-title{font-size:1rem;font-weight:700;color:#111;}
+  .nav-right{margin-left:auto;}
+  .btn-back{padding:.45rem .9rem;border-radius:8px;font-size:.85rem;font-weight:600;
+            color:#555;text-decoration:none;border:1px solid #ddd;background:#fff;transition:background .15s;}
+  .btn-back:hover{background:#f5f5f5;}
+
+  .page{padding:2rem;max-width:720px;margin:0 auto;}
+  .page-title{font-size:1.5rem;font-weight:800;color:#111;margin-bottom:1.5rem;}
+
+  /* Steps */
+  .steps{display:flex;align-items:center;gap:.5rem;margin-bottom:2rem;}
+  .step{display:flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:600;color:#aaa;}
+  .step.done{color:#1D9E75;}
+  .step.active{color:#111;}
+  .step-dot{width:24px;height:24px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:.7rem;}
+  .step-sep{flex:1;height:2px;background:#e0e0e0;border-radius:2px;}
+  .step.done .step-sep{background:#1D9E75;}
+
+  .section{background:#fff;border-radius:16px;border:1px solid #e8ecf0;padding:1.5rem;
+           margin-bottom:1.25rem;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .section-title{font-size:.9rem;font-weight:700;color:#333;margin-bottom:1rem;padding-bottom:.6rem;
+                 border-bottom:1px solid #f0f0f0;}
+
+  /* User info */
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+  .info-item{}
+  .info-label{font-size:.73rem;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:.04em;}
+  .info-value{font-size:.95rem;font-weight:600;color:#111;margin-top:.2rem;}
+
+  /* Order items */
+  .order-item{display:flex;align-items:center;justify-content:space-between;padding:.65rem 0;
+              border-bottom:1px solid #f5f5f5;}
+  .order-item:last-child{border-bottom:none;}
+  .oi-left{display:flex;align-items:center;gap:.75rem;}
+  .oi-icon{width:36px;height:36px;background:#E8F5F0;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;}
+  .oi-name{font-size:.9rem;font-weight:600;color:#111;}
+  .oi-qty{font-size:.78rem;color:#888;margin-top:.1rem;}
+  .oi-price{font-size:.9rem;font-weight:700;color:#0D6E4F;}
+
+  /* Total */
+  .total-row{display:flex;justify-content:space-between;align-items:center;padding:1rem 0 0;}
+  .total-label{font-size:1rem;font-weight:700;color:#111;}
+  .total-val{font-size:1.4rem;font-weight:800;color:#0D6E4F;}
+
+  .btn-place{width:100%;margin-top:1.25rem;padding:1.1rem;background:linear-gradient(135deg,#0D6E4F,#1D9E75);
+             color:#fff;border:none;border-radius:12px;font-size:1.05rem;font-weight:700;font-family:inherit;
+             cursor:pointer;transition:opacity .15s,transform .1s;
+             box-shadow:0 6px 20px rgba(13,110,79,.35);}
+  .btn-place:hover{opacity:.9;transform:translateY(-2px);}
+  .btn-place:active{transform:translateY(0);}
+  .btn-back2{width:100%;margin-top:.6rem;padding:.8rem;background:#f5f5f5;color:#555;
+             border:1px solid #ddd;border-radius:12px;font-size:.9rem;font-weight:600;font-family:inherit;
+             cursor:pointer;text-decoration:none;display:block;text-align:center;transition:background .15s;}
+  .btn-back2:hover{background:#eee;}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="/getallproducts">
+    <span class="nav-logo">🛍️</span>
+    <span class="nav-title">ShopZone</span>
+  </a>
+  <div class="nav-right">
+    <a href="/cart" class="btn-back">← Back to Cart</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-title">Checkout</div>
+
+  <!-- Steps -->
+  <div class="steps">
+    <div class="step done"><div class="step-dot">✓</div> Cart</div>
+    <div class="step-sep"></div>
+    <div class="step active"><div class="step-dot">2</div> Review</div>
+    <div class="step-sep"></div>
+    <div class="step"><div class="step-dot">3</div> Confirmed</div>
+  </div>
+
+  <!-- Delivery Info -->
+  <div class="section">
+    <div class="section-title">📦 Delivery Information</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <div class="info-label">Name</div>
+        <div class="info-value" th:text="${user.username}">User</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Email</div>
+        <div class="info-value" th:text="${user.email}">user@email.com</div>
+      </div>
+      <div class="info-item" style="grid-column:1/-1">
+        <div class="info-label">Delivery Address</div>
+        <div class="info-value" th:text="${user.address}">Address</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Items -->
+  <div class="section">
+    <div class="section-title">🛒 Order Items</div>
+    <div class="order-item" th:each="item : ${cart}">
+      <div class="oi-left">
+        <div class="oi-icon">📦</div>
+        <div>
+          <div class="oi-name" th:text="${item.product.name}">Product</div>
+          <div class="oi-qty">Qty: <span th:text="${item.quantity}">1</span> × ₹<span th:text="${item.product.price}">0</span></div>
+        </div>
+      </div>
+      <div class="oi-price">₹<span th:text="${item.subtotal}">0</span></div>
+    </div>
+    <div class="total-row">
+      <div class="total-label">Total Amount</div>
+      <div class="total-val">₹<span th:text="${total}">0</span></div>
+    </div>
+  </div>
+
+  <!-- Place Order -->
+  <form action="/cart/placeorder" method="post">
+    <button type="submit" class="btn-place">✅ Confirm &amp; Place Order</button>
+  </form>
+  <a href="/cart" class="btn-back2">← Go Back to Cart</a>
+</div>
+</body>
+</html>

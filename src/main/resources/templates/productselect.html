@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Product Details — ShopZone</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;background:#F0F4F8;min-height:100vh;}
+  .nav{background:#fff;border-bottom:1px solid #e5e7eb;height:60px;display:flex;align-items:center;
+       padding:0 2rem;gap:1rem;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .nav-brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;}
+  .nav-logo{font-size:1.4rem;}
+  .nav-title{font-size:1rem;font-weight:700;color:#111;}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:.75rem;}
+  .nav-user{font-size:.85rem;color:#666;font-weight:500;}
+  .nav-user strong{color:#111;}
+  .btn-cart{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;
+            background:#E8F5F0;color:#0D6E4F;border-radius:10px;font-size:.85rem;
+            font-weight:600;text-decoration:none;transition:background .15s;}
+  .btn-cart:hover{background:#c8eadf;}
+  .cart-badge{background:#1D9E75;color:#fff;border-radius:20px;padding:.1rem .45rem;font-size:.7rem;font-weight:700;}
+  .btn-back{padding:.45rem .9rem;border-radius:8px;font-size:.85rem;font-weight:600;
+            color:#555;text-decoration:none;border:1px solid #ddd;background:#fff;transition:background .15s;}
+  .btn-back:hover{background:#f5f5f5;}
+  .btn-logout{padding:.45rem .9rem;border-radius:8px;font-size:.85rem;font-weight:600;
+              color:#e53e3e;text-decoration:none;border:1px solid #fecaca;background:#fff;transition:background .15s;}
+  .btn-logout:hover{background:#fef2f2;}
+
+  .page{padding:2.5rem;max-width:800px;margin:0 auto;}
+  .detail-card{background:#fff;border-radius:20px;overflow:hidden;border:1px solid #e8ecf0;
+               box-shadow:0 4px 16px rgba(0,0,0,.07);}
+  .detail-img{height:200px;background:linear-gradient(135deg,#0D6E4F,#1D9E75);
+              display:flex;align-items:center;justify-content:center;font-size:5rem;}
+  .detail-body{padding:2rem;}
+  .detail-name{font-size:1.75rem;font-weight:800;color:#111;margin-bottom:1rem;}
+  .detail-stats{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+  .stat-box{background:#F7F9FC;border-radius:12px;padding:1rem 1.25rem;}
+  .stat-label{font-size:.75rem;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem;}
+  .stat-value{font-size:1.6rem;font-weight:800;color:#111;}
+  .stat-value.green{color:#0D6E4F;}
+  .stat-value.amber{color:#B45309;}
+  .detail-actions{display:flex;gap:.75rem;}
+  .btn-atc{flex:2;padding:.9rem;background:linear-gradient(135deg,#0D6E4F,#1D9E75);color:#fff;
+           border:none;border-radius:12px;font-size:1rem;font-weight:700;font-family:inherit;
+           cursor:pointer;transition:opacity .15s,transform .1s;display:flex;align-items:center;justify-content:center;gap:.5rem;}
+  .btn-atc:hover{opacity:.88;transform:translateY(-1px);}
+  .btn-edit{flex:1;padding:.9rem;background:#EFF6FF;color:#1D4ED8;border:none;border-radius:12px;
+            font-size:.9rem;font-weight:600;font-family:inherit;cursor:pointer;text-decoration:none;
+            text-align:center;transition:background .15s;display:flex;align-items:center;justify-content:center;}
+  .btn-edit:hover{background:#DBEAFE;}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="/getallproducts">
+    <span class="nav-logo">🛍️</span>
+    <span class="nav-title">ShopZone</span>
+  </a>
+  <div class="nav-right">
+    <span class="nav-user">Hi, <strong th:text="${session.user != null ? session.user.username : 'Guest'}">User</strong></span>
+    <a href="/cart" class="btn-cart" th:if="${session.user != null and session.user.role != 'ADMIN'}">
+      🛒 Cart
+      <span class="cart-badge" th:text="${session.cartCount != null ? session.cartCount : 0}">0</span>
+    </a>
+    <a href="/getallproducts" class="btn-back">← Products</a>
+    <a href="/logout" class="btn-logout">Logout</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="detail-card">
+    <div class="detail-img">📦</div>
+    <div class="detail-body">
+      <div class="detail-name" th:text="${products.name}">Product Name</div>
+      <div class="detail-stats">
+        <div class="stat-box">
+          <div class="stat-label">Price</div>
+          <div class="stat-value green">₹<span th:text="${products.price}">0</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">In Stock</div>
+          <div class="stat-value amber" th:text="${products.quantity}">0</div>
+        </div>
+      </div>
+      <div class="detail-actions">
+        <form th:if="${session.user != null and session.user.role != 'ADMIN'}"
+              th:action="@{/cart/add/{id}(id=${products.id})}" method="post" style="flex:2;display:flex;">
+          <button type="submit" class="btn-atc" style="width:100%">🛒 Add to Cart</button>
+        </form>
+        <a th:if="${session.user != null and session.user.role == 'ADMIN'}"
+           class="btn-edit" th:href="@{/editproduct/{id}(id=${products.id})}">✏️ Edit</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

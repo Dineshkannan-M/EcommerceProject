@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Add Product</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f6f8;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Navbar */
+  .nav {
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    padding: 0 1.5rem;
+    gap: 10px;
+  }
+  .nav-dot { width: 9px; height: 9px; border-radius: 50%; background: #1D9E75; }
+  .nav-title { font-size: 15px; font-weight: 600; color: #111; }
+  .nav-sub { margin-left: auto; font-size: 13px; color: #888; }
+
+  /* Page center */
+  .center {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1rem;
+  }
+
+  /* Card */
+  .card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 480px;
+    overflow: hidden;
+  }
+
+  /* Card header */
+  .card-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .icon-wrap {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: #E1F5EE;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon-wrap svg { width: 20px; height: 20px; stroke: #0F6E56; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .card-header h1 { font-size: 15px; font-weight: 600; color: #111; }
+  .card-header p  { font-size: 12px; color: #999; margin-top: 2px; }
+
+  /* Card body */
+  .card-body { padding: 1.5rem; }
+
+  /* Fields */
+  .field { margin-bottom: 1.2rem; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 6px;
+    letter-spacing: .02em;
+  }
+  .req { color: #D85A30; margin-left: 2px; }
+
+  .input-wrap { position: relative; }
+  .input-wrap svg {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    width: 15px; height: 15px;
+    stroke: #aaa; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .input-wrap input {
+    width: 100%;
+    padding: 10px 12px 10px 36px;
+    font-size: 14px;
+    background: #f9fafb;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    color: #111;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .input-wrap input:focus {
+    border-color: #1D9E75;
+    box-shadow: 0 0 0 3px rgba(29,158,117,.12);
+    background: #fff;
+  }
+  .input-wrap input::placeholder { color: #bbb; font-size: 13px; }
+
+  .has-prefix input  { padding-left: 26px; }
+  .prefix {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    font-size: 13px; font-weight: 600; color: #555; pointer-events: none;
+  }
+
+  .hint { font-size: 11px; color: #aaa; margin-top: 5px; }
+
+  /* Divider */
+  .divider { border: none; border-top: 1px solid #f0f0f0; margin: 1.25rem 0; }
+
+  /* Live summary */
+  .summary {
+    background: #f6fdf9;
+    border: 1px solid #c6ead9;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 1.25rem;
+    display: none;
+  }
+  .summary-row {
+    display: flex; justify-content: space-between;
+    font-size: 13px; padding: 3px 0;
+  }
+  .summary-row .lbl { color: #777; }
+  .summary-row .val { font-weight: 600; color: #222; }
+  .summary-row .total { color: #0F6E56; font-size: 14px; }
+  .summary hr { border: none; border-top: 1px solid #d4ead9; margin: 8px 0; }
+
+  /* Buttons */
+  .actions { display: flex; gap: 10px; }
+  .btn-reset {
+    padding: 10px 18px;
+    font-size: 13px;
+    font-family: inherit;
+    background: transparent;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    color: #666;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-reset:hover { background: #f4f4f4; }
+
+  .btn-submit {
+    flex: 1;
+    padding: 10px 16px;
+    font-size: 13px; font-weight: 600;
+    font-family: inherit;
+    background: #1D9E75;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    transition: opacity .15s;
+  }
+  .btn-submit:hover { opacity: .88; }
+  .btn-submit svg { width: 14px; height: 14px; stroke: #fff; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Toast */
+  .toast {
+    display: none;
+    align-items: center; gap: 8px;
+    background: #EAF3DE;
+    border: 1px solid #9FE1CB;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 1rem;
+    font-size: 13px; color: #085041;
+  }
+  .toast svg { width: 15px; height: 15px; stroke: #0F6E56; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .toast.show { display: flex; }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="nav">
+  <span class="nav-dot"></span>
+  <span class="nav-title">Product Manager</span>
+  <span class="nav-sub">Dashboard</span>
+</nav>
+
+<!-- Main -->
+<div class="center">
+  <div class="card">
+
+    <!-- Header -->
+    <div class="card-header">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+      </div>
+      <div>
+        <h1>Add New Product</h1>
+        <p>Fill in the details below to list a product</p>
+      </div>
+    </div>
+
+    <!-- Form Body -->
+    <div class="card-body">
+      <form action="abc" method="post" >
+
+        <!-- Name -->
+        <div class="field">
+          <label>Product Name <span class="req">*</span></label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+            <input type="text" name="name" id="iname" placeholder="e.g. Wireless Headphones" oninput="update()" required>
+          </div>
+          <p class="hint">Enter a clear, descriptive product name</p>
+        </div>
+
+        <!-- Price -->
+        <div class="field">
+          <label>Price (₹) <span class="req">*</span></label>
+          <div class="input-wrap has-prefix">
+            <span class="prefix">₹</span>
+            <input type="number" name="price" id="iprice" placeholder="0.00" min="0" step="0.01" oninput="update()" required>
+          </div>
+          <p class="hint">Enter the selling price in rupees</p>
+        </div>
+
+        <!-- Quantity -->
+        <div class="field">
+          <label>Quantity <span class="req">*</span></label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <input type="number" name="quantity" id="iqty" placeholder="0" min="0" step="1" oninput="update()" required>
+          </div>
+          <p class="hint">Number of units available in stock</p>
+        </div>
+
+        <hr class="divider">
+
+        <!-- Live Summary -->
+        <div class="summary" id="summary">
+          <div class="summary-row"><span class="lbl">Product</span><span class="val" id="s-name">—</span></div>
+          <div class="summary-row"><span class="lbl">Unit price</span><span class="val" id="s-price">—</span></div>
+          <div class="summary-row"><span class="lbl">Quantity</span><span class="val" id="s-qty">—</span></div>
+          <hr>
+          <div class="summary-row"><span class="lbl"><strong>Total value</strong></span><span class="val total" id="s-total">—</span></div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="actions">
+          <button type="button" class="btn-reset" onclick="resetForm()">Clear</button>
+          <button type="submit" class="btn-submit">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            Submit Product
+          </button>
+        </div>
+
+        <!-- Success Toast -->
+        <div class="toast" id="toast">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Product added successfully!
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function fmt(n) {
+    return '₹' + parseFloat(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function update() {
+    const n = document.getElementById('iname').value.trim();
+    const p = parseFloat(document.getElementById('iprice').value) || 0;
+    const q = parseInt(document.getElementById('iqty').value) || 0;
+    const s = document.getElementById('summary');
+
+    if (n || p || q) {
+      s.style.display = 'block';
+      document.getElementById('s-name').textContent  = n || '—';
+      document.getElementById('s-price').textContent = p ? fmt(p) : '—';
+      document.getElementById('s-qty').textContent   = q || '—';
+      document.getElementById('s-total').textContent = (p && q) ? fmt(p * q) : '—';
+    } else {
+      s.style.display = 'none';
+    }
+  }
+
+  function resetForm() {
+    ['iname', 'iprice', 'iqty'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('summary').style.display = 'none';
+    document.getElementById('toast').classList.remove('show');
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault(); // Remove this line to allow actual form submission to "abc"
+    document.getElementById('toast').classList.add('show');
+  }
+</script>
+
+</body>
+</html>
